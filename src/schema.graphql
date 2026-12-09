@@ -1,0 +1,38 @@
+enum Role { WAREHOUSE LOGISTICS }
+enum MovementKind { RECEIPT ISSUE }
+enum ShipmentStatus { CREATED IN_TRANSIT DELIVERED }
+type Session { token: String!, role: Role! }
+type Product { id: ID!, sku: String!, name: String!, quantity: Int! }
+type Movement {
+  id: ID!
+  productId: ID!
+  kind: MovementKind!
+  quantity: Int!
+  balanceAfter: Int!
+  requestId: ID!
+  createdAt: String!
+}
+type Shipment {
+  id: ID!
+  issueId: ID!
+  destination: String!
+  productId: ID!
+  quantity: Int!
+  status: ShipmentStatus!
+  createdAt: String!
+}
+input MovementInput { productId: ID!, quantity: Int!, requestId: ID! }
+type Query {
+  products: [Product!]!
+  movements: [Movement!]!
+  issues: [Movement!]!
+  shipments: [Shipment!]!
+}
+type Mutation {
+  login(username: String!, password: String!): Session!
+  addProduct(sku: String!, name: String!): Product!
+  receiveStock(input: MovementInput!): Movement!
+  issueStock(input: MovementInput!): Movement!
+  createShipment(issueId: ID!, destination: String!): Shipment!
+  changeShipmentStatus(id: ID!, status: ShipmentStatus!): Shipment!
+}

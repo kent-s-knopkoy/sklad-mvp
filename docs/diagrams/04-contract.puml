@@ -1,0 +1,31 @@
+@startuml
+interface "GraphQL API" as Api {
+  issueStock(input: MovementInput): Movement!
+}
+class MovementInput <<input>> {
+  productId: ID!
+  quantity: Int!
+  requestId: ID!
+}
+class Movement <<type>> {
+  id: ID!
+  productId: ID!
+  kind: MovementKind!
+  quantity: Int!
+  balanceAfter: Int!
+  requestId: ID!
+  createdAt: String!
+}
+class GraphQLError <<envelope>> {
+  message: String
+  extensions.code: String
+}
+Api ..> MovementInput : принимает
+Api ..> Movement : data.issueStock
+Api ..> GraphQLError : errors[]
+note right of GraphQLError
+  INSUFFICIENT_STOCK
+  REQUEST_CONFLICT
+  PRODUCT_NOT_FOUND
+end note
+@enduml

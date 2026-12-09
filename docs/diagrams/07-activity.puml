@@ -1,0 +1,22 @@
+@startuml
+start
+:Валидировать поля;
+:Открыть транзакцию и найти requestId;
+if (Найден requestId?) then (да)
+  if (Поля совпадают?) then (да)
+    :Вернуть прежнее движение;
+  else (нет)
+    :Вернуть REQUEST_CONFLICT;
+  endif
+else (нет)
+  :Попытаться списать товар;
+  if (Достаточно товара?) then (да)
+    :Добавить движение и зафиксировать;
+    :Вернуть Movement;
+  else (нет)
+    :Откатить транзакцию;
+    :Вернуть INSUFFICIENT_STOCK;
+  endif
+endif
+stop
+@enduml

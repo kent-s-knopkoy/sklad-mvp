@@ -1,0 +1,22 @@
+@startuml
+skinparam componentStyle uml2
+component "Веб-клиент" as W
+interface "GraphQL API" as G
+component "API Gateway" as A
+interface "Inventory API" as I
+interface "Logistics API" as L
+component "Inventory Service" as S
+component "Logistics Service" as T
+database "inventory.sqlite" as X
+database "logistics.sqlite" as Y
+W .down.> G : POST /graphql
+G <|.down. A
+A .down.> I : HTTP / JSON
+A .down.> L : HTTP / JSON
+I <|.down. S
+L <|.down. T
+T ..> I : проверка выдачи
+S .down.> X : SQLite
+T .down.> Y : SQLite
+I -[hidden]right- L
+@enduml

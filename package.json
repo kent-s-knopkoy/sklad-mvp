@@ -1,0 +1,12 @@
+{
+  "name": "sklad-mvp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node src/start.mjs",
+    "test": "node --disable-warning=ExperimentalWarning --test"
+  },
+  "dependencies": { "graphql": "^16.11.0" }
+}

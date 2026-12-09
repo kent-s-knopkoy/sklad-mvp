@@ -1,0 +1,22 @@
+@startuml
+left to right direction
+actor Кладовщик as W
+actor Логист as L
+rectangle "Складской учёт" {
+  usecase "Войти в систему" as A
+  usecase "Добавить товар" as B
+  usecase "Зарегистрировать приход" as C
+  usecase "Провести выдачу" as D
+  usecase "Просмотреть остатки и журнал" as E
+  usecase "Создать отправление" as F
+  usecase "Сменить статус отправления" as G
+}
+W -- A
+W -- B
+W -- C
+W -- D
+W -- E
+L -- A
+L -- F
+L -- G
+@enduml

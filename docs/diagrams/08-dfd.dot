@@ -1,0 +1,14 @@
+digraph dfd {
+  graph [rankdir=LR, bgcolor="white", charset="UTF-8", nodesep=.35];
+  node [fontname="Arial", fontsize=13]; edge [fontname="Arial", fontsize=11];
+  w [label="Кладовщик",shape=box]; l [label="Логист",shape=box];
+  a [label="1.0\nПроверка роли",shape=oval]; i [label="2.0\nДвижение товара",shape=oval]; s [label="3.0\nОтправления",shape=oval];
+  x [label="D1\nТовары и движения",shape=cylinder]; y [label="D2\nОтправления",shape=cylinder];
+  w -> a [label="Данные входа,\nзаявка склада"]; l -> a [label="Данные входа,\nзаявка логистики"];
+  a -> i [label="Запрос склада"]; a -> s [label="Запрос логистики"];
+  i -> x [label="Товар, движение"]; x -> i [label="Остаток, журнал"];
+  s -> y [label="Отправление"]; y -> s [label="Статусы"];
+  i -> s [label="Подтверждённая выдача"];
+  i -> w [label="Остаток, результат"];
+  s -> l [label="Отправления"];
+}

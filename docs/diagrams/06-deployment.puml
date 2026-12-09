@@ -1,0 +1,26 @@
+@startuml
+node "Устройство пользователя" <<device>> {
+  node "Браузер" <<executionEnvironment>> as B
+}
+node "Рабочая станция" <<device>> {
+  node "Docker Engine / сеть Compose" <<executionEnvironment>> {
+    node "gateway :3080" as G {
+      artifact "Node.js и веб-файлы"
+    }
+    node "inventory :3101" as I {
+      artifact "Inventory Service"
+    }
+    node "logistics :3102" as L {
+      artifact "Logistics Service"
+    }
+    database "Том inventory" as IV
+    database "Том logistics" as LV
+  }
+}
+B -- G : HTTP / 127.0.0.1:3080
+G -- I : HTTP / 3101
+G -- L : HTTP / 3102
+L -- I : HTTP / 3101
+I -- IV : inventory.sqlite
+L -- LV : logistics.sqlite
+@enduml

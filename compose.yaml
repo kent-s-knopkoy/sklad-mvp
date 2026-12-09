@@ -1,0 +1,34 @@
+name: sklad-mvp
+x-common: &common
+  image: sklad-mvp:local
+  restart: unless-stopped
+services:
+  inventory:
+    <<: *common
+    pull_policy: never
+    command: ["node", "src/start.mjs", "inventory"]
+    volumes:
+      - inventory:/data
+  logistics:
+    <<: *common
+    pull_policy: never
+    command: ["node", "src/start.mjs", "logistics"]
+    environment:
+      INVENTORY_URL: http://inventory:3101
+    volumes:
+      - logistics:/data
+    depends_on: [inventory]
+  gateway:
+    <<: *common
+    build: .
+    ports:
+      - "127.0.0.1:${SKLAD_PORT:-3080}:3080"
+    environment:
+      INVENTORY_URL: http://inventory:3101
+      LOGISTICS_URL: http://logistics:3102
+      WAREHOUSE_PASSWORD: ${WAREHOUSE_PASSWORD:-warehouse-demo}
+      LOGISTICS_PASSWORD: ${LOGISTICS_PASSWORD:-logistics-demo}
+    depends_on: [inventory, logistics]
+volumes:
+  inventory:
+  logistics:

@@ -1,0 +1,9 @@
+@startuml
+left to right direction
+state "Создано" as C
+state "В пути" as T
+state "Доставлено" as D
+[*] --> C : createShipment
+C --> T : Отправить
+T --> D : Подтвердить доставку
+@enduml

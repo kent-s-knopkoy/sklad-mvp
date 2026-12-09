@@ -1,0 +1,26 @@
+@startuml
+actor Кладовщик as User
+participant "Веб-клиент" as Web
+participant "API Gateway" as Gate
+participant "Inventory Service" as Inv
+database "inventory.sqlite" as DB
+User -> Web : Выдать 4 шт.
+Web -> Gate : issueStock(input)
+Gate -> Gate : Проверить сеанс и роль
+Gate -> Inv : POST /issue
+Inv -> DB : BEGIN IMMEDIATE; найти requestId
+Inv -> DB : UPDATE с проверкой остатка
+alt остатка достаточно
+  DB --> Inv : Новый остаток
+  Inv -> DB : INSERT движения; COMMIT
+  Inv --> Gate : Movement
+  Gate --> Web : data.issueStock
+  Web --> User : Выдача проведена
+else остатка недостаточно
+  DB --> Inv : Ноль обновлённых строк
+  Inv -> DB : ROLLBACK
+  Inv --> Gate : 409 INSUFFICIENT_STOCK
+  Gate --> Web : errors[].extensions.code
+  Web --> User : На складе недостаточно товара
+end
+@enduml

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Складской учёт</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header><span>Складской учёт</span><button id="logout" hidden>Выйти</button></header>
+  <main>
+    <p id="message" aria-live="polite" hidden></p>
+    <section id="login-view">
+      <h1>Вход в систему</h1>
+      <form id="login">
+        <label>Логин<input name="username" autocomplete="username" required></label>
+        <label>Пароль<input name="password" type="password" autocomplete="current-password" required></label>
+        <button>Войти</button>
+      </form>
+    </section>
+    <section id="warehouse-view" hidden>
+      <h1>Склад</h1>
+      <div class="forms">
+        <form id="add-product"><h2>Новый товар</h2>
+          <label>Артикул<input name="sku" maxlength="40" required></label>
+          <label>Название<input name="name" maxlength="120" required></label>
+          <button>Добавить товар</button>
+        </form>
+        <form id="movement"><h2>Движение товара</h2>
+          <label>Товар<select name="productId" required></select></label>
+          <label>Количество<input name="quantity" type="number" min="1" max="1000000" required></label>
+          <div class="actions"><button value="receiveStock">Оприходовать</button><button value="issueStock">Выдать</button></div>
+        </form>
+      </div>
+      <h2>Остатки</h2>
+      <div class="table-wrap"><table><thead><tr><th>Артикул</th><th>Название</th><th>Остаток, шт.</th></tr></thead><tbody id="products"></tbody></table></div>
+      <h2>Журнал движений</h2>
+      <div class="table-wrap"><table><thead><tr><th>Дата и время</th><th>Товар</th><th>Операция</th><th>Количество</th><th>После операции</th></tr></thead><tbody id="movements"></tbody></table></div>
+    </section>
+    <section id="logistics-view" hidden>
+      <h1>Отправления</h1>
+      <form id="shipment"><h2>Новое отправление</h2>
+        <label>Проведённая выдача<select name="issueId" required></select></label>
+        <label>Пункт назначения<input name="destination" maxlength="150" required></label>
+        <button>Создать отправление</button>
+      </form>
+      <h2>Список отправлений</h2>
+      <div class="table-wrap"><table><thead><tr><th>Выдача</th><th>Назначение</th><th>Количество</th><th>Статус</th><th>Действие</th></tr></thead><tbody id="shipments"></tbody></table></div>
+    </section>
+  </main>
+</body>
+</html>

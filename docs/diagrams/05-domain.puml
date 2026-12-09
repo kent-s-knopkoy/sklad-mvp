@@ -1,0 +1,26 @@
+@startuml
+class Product {
+  id : UUID {id}
+  sku : String {unique}
+  name : String
+  quantity : Integer {0..1000000000}
+}
+class Movement {
+  id : UUID {id}
+  productId : UUID
+  kind : RECEIPT | ISSUE
+  quantity : Integer
+  balanceAfter : Integer
+  requestId : UUID {unique}
+}
+class Shipment {
+  id : UUID {id}
+  issueId : UUID {unique}
+  productId : UUID
+  quantity : Integer
+  destination : String
+  status : ShipmentStatus
+}
+Product "1" -- "0..*" Movement
+Movement "1" .. "0..1" Shipment : только ISSUE
+@enduml

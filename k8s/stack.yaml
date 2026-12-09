@@ -1,0 +1,142 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: inventory}
+  template:
+    metadata:
+      labels: {app: inventory}
+    spec:
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: app
+          image: sklad-mvp:local
+          imagePullPolicy: IfNotPresent
+          args: ["node", "src/start.mjs", "inventory"]
+          ports:
+            - containerPort: 3101
+          readinessProbe:
+            httpGet: {path: /health, port: 3101}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: inventory
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: inventory
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: {storage: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inventory
+spec:
+  selector: {app: inventory}
+  ports:
+    - {port: 3101, targetPort: 3101}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: logistics
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: logistics}
+  template:
+    metadata:
+      labels: {app: logistics}
+    spec:
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: app
+          image: sklad-mvp:local
+          imagePullPolicy: IfNotPresent
+          args: ["node", "src/start.mjs", "logistics"]
+          ports:
+            - containerPort: 3102
+          readinessProbe:
+            httpGet: {path: /health, port: 3102}
+          env:
+            - name: INVENTORY_URL
+              value: "http://inventory:3101"
+          volumeMounts:
+            - {name: data, mountPath: /data}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: logistics
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: logistics
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: {storage: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: logistics
+spec:
+  selector: {app: logistics}
+  ports:
+    - {port: 3102, targetPort: 3102}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: gateway}
+  template:
+    metadata:
+      labels: {app: gateway}
+    spec:
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: app
+          image: sklad-mvp:local
+          imagePullPolicy: IfNotPresent
+          args: ["node", "src/start.mjs", "gateway"]
+          ports:
+            - containerPort: 3080
+          readinessProbe:
+            httpGet: {path: /health, port: 3080}
+          env:
+            - name: INVENTORY_URL
+              value: "http://inventory:3101"
+            - name: LOGISTICS_URL
+              value: "http://logistics:3102"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway
+spec:
+  selector: {app: gateway}
+  ports:
+    - {port: 3080, targetPort: 3080}

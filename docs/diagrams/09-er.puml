@@ -1,0 +1,32 @@
+@startuml
+left to right direction
+entity "inventory.products" as p {
+ * id : TEXT <<PK>>
+ --
+ * sku : TEXT <<UQ>>
+ * name : TEXT
+ * quantity : INTEGER
+}
+entity "inventory.movements" as m {
+ * id : TEXT <<PK>>
+ --
+ * productId : TEXT <<FK>>
+ * kind : TEXT
+ * quantity : INTEGER
+ * balanceAfter : INTEGER
+ * requestId : TEXT <<UQ>>
+ * createdAt : TEXT
+}
+entity "logistics.shipments" as s {
+ * id : TEXT <<PK>>
+ --
+ * issueId : TEXT <<UQ>>
+ * productId : TEXT
+ * quantity : INTEGER
+ * destination : TEXT
+ * status : TEXT
+ * createdAt : TEXT
+}
+p ||--o{ m
+m ||..o| s : логическая связь по issueId
+@enduml
